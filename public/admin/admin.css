@@ -1,0 +1,60 @@
+:root { --fond: #fbf6f2; --blanc: #fff; --brun: #4a342a; --doux: #7a6257; --terra: #a85a40; --bord: #ead9cf; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font: 16px/1.6 Lato, system-ui, sans-serif; color: var(--brun); background: var(--fond); }
+h1, h2, header strong { font-family: 'Playfair Display', Georgia, serif; line-height: 1.3; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.15rem; }
+a { color: var(--terra); }
+ul { list-style: none; }
+.aide { color: var(--doux); font-size: 0.9rem; }
+
+label { display: grid; gap: 6px; font-weight: 700; font-size: 0.92rem; }
+input, textarea, select { font: inherit; font-weight: 400; color: inherit; width: 100%; padding: 12px; border: 1px solid var(--bord); border-radius: 10px; background: var(--blanc); }
+input[readonly] { background: var(--fond); }
+:focus-visible, .bouton:focus-within { outline: 3px solid var(--terra); outline-offset: 2px; }
+
+button, .bouton { font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; min-height: 44px; padding: 10px 20px; border-radius: 50px; border: 1px solid var(--terra); background: transparent; color: var(--terra); }
+.bouton { display: inline-flex; align-items: center; justify-content: center; justify-self: start; position: relative; }
+.bouton input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.principal { background: var(--terra); color: #fff; }
+.discret { border-color: transparent; text-decoration: underline; padding-inline: 6px; }
+button:disabled { opacity: 0.5; cursor: wait; }
+
+#message { position: fixed; z-index: 10; left: 16px; right: 16px; bottom: 16px; max-width: 560px; margin: auto; padding: 14px 18px; border-radius: 12px; background: #2f6b45; color: #fff; box-shadow: 0 8px 30px #0003; }
+#message.erreur { background: #9c2b20; }
+
+.porte { max-width: 420px; margin: 48px auto; padding: 32px 24px; background: var(--blanc); border: 1px solid var(--bord); border-radius: 20px; text-align: center; }
+.porte__logo { width: 72px; height: auto; margin-bottom: 12px; }
+.porte h1 { margin-bottom: 24px; }
+form { display: grid; gap: 18px; text-align: left; }
+
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 14px 20px; background: var(--blanc); border-bottom: 1px solid var(--bord); }
+header nav { display: flex; flex-wrap: wrap; gap: 8px; }
+header nav [aria-current] { background: var(--terra); color: #fff; }
+.liens { display: flex; align-items: center; gap: 12px; font-size: 0.92rem; }
+#admin main { max-width: 860px; margin: auto; padding: 32px 16px 96px; }
+section > h1 { margin-bottom: 6px; }
+
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 24px; }
+article { display: grid; gap: 14px; align-content: start; padding: 20px; background: var(--blanc); border: 1px solid var(--bord); border-radius: 16px; }
+article img { width: 100%; max-width: 280px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; border-radius: 12px; background: var(--fond); }
+
+.entete { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+#liste { display: grid; gap: 14px; }
+#liste li { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 14px; background: var(--blanc); border: 1px solid var(--bord); border-radius: 16px; }
+#liste img { width: 72px; height: 90px; object-fit: cover; border-radius: 8px; }
+#liste .infos { flex: 1; min-width: 160px; }
+#liste .vide { justify-content: center; color: var(--doux); }
+
+fieldset { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--bord); border-radius: 16px; background: var(--blanc); min-width: 0; }
+legend { font-weight: 700; padding: 0 6px; }
+#vignettes { display: flex; flex-wrap: wrap; gap: 14px; }
+#vignettes li { display: grid; gap: 4px; justify-items: center; width: 130px; }
+#vignettes img { width: 130px; height: 160px; object-fit: cover; border-radius: 10px; }
+#vignettes button { min-height: 34px; padding: 4px 8px; font-size: 0.82rem; }
+.ligne-bouton { display: grid; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--bord); }
+.ligne-bouton button { justify-self: start; }
+.case { display: flex; align-items: center; gap: 10px; }
+.case input { width: 22px; height: 22px; accent-color: var(--terra); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -1,0 +1,12 @@
+{
+  "titre": "Évasion Féminine à Nîmes",
+  "etiquette": "Événement",
+  "date": "2026-06-27",
+  "quand_ou": "27 ou 28 juin 2026 · 13h à 19h · Nîmes",
+  "description": "Une après-midi rien que pour toi, autour de la piscine. Détente, échanges, bien-être et artisanat… Je serai présente pour vous faire découvrir la sophrologie : relaxation et lâcher-prise en séance de 30 minutes. 50€ tout inclus, places limitées.",
+  "visible": true,
+  "photos": ["actualites/evasion-feminine.jpg"],
+  "boutons": [
+    { "texte": "Réserver ma place · 06 17 08 08 80", "type": "telephone", "destination": "+33617080880" }
+  ]
+}

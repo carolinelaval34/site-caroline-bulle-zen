@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Espace admin | La Bulle Zen de Caroline</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css2?family=Playfair+Display:wght@600&family=Lato:wght@400;700&display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <p id="message" role="status" hidden></p>
+
+  <main id="connexion" class="porte" hidden>
+    <img src="/Logo-small.png" alt="" class="porte__logo">
+    <h1>Mon espace admin</h1>
+
+    <form id="form-connexion">
+      <label>Adresse e-mail
+        <input type="email" name="email" autocomplete="username" required>
+      </label>
+      <label>Mot de passe
+        <input type="password" name="motdepasse" autocomplete="current-password" required>
+      </label>
+      <button class="principal">Me connecter</button>
+      <button type="button" class="discret" data-vers="form-lien">Première connexion ou mot de passe oublié</button>
+    </form>
+
+    <form id="form-lien" hidden>
+      <p>Saisissez votre adresse e-mail. Vous recevrez un lien pour créer votre mot de passe.</p>
+      <label>Adresse e-mail
+        <input type="email" name="email" autocomplete="username" required>
+      </label>
+      <button class="principal">Recevoir le lien</button>
+      <button type="button" class="discret" data-vers="form-connexion">Retour à la connexion</button>
+    </form>
+
+    <form id="form-activation" hidden>
+      <p>Créez votre mot de passe (12 caractères minimum).</p>
+      <label>Adresse e-mail
+        <input type="email" name="email" autocomplete="username" readonly>
+      </label>
+      <label>Nouveau mot de passe
+        <input type="password" name="motdepasse" autocomplete="new-password" minlength="12" required>
+      </label>
+      <label>Confirmer le mot de passe
+        <input type="password" name="confirmation" autocomplete="new-password" minlength="12" required>
+      </label>
+      <button class="principal">Créer mon mot de passe</button>
+      <button type="button" class="discret" data-vers="form-lien">Demander un nouveau lien</button>
+    </form>
+  </main>
+
+  <div id="admin" hidden>
+    <header>
+      <strong>La Bulle Zen · Admin</strong>
+      <nav>
+        <button type="button" data-onglet="parametres">Paramètres</button>
+        <button type="button" data-onglet="actualites">Mes actualités</button>
+      </nav>
+      <div class="liens">
+        <a href="/" target="_blank" rel="noopener">Voir mon site</a>
+        <button type="button" id="deconnexion" class="discret">Me déconnecter</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="parametres">
+        <h1>Paramètres</h1>
+        <p class="aide">Après un changement, votre site se met à jour en quelques minutes.</p>
+        <div class="photos">
+          <article data-champ="photo_accueil">
+            <h2>Photo du haut de page</h2>
+            <p class="aide">La première photo visible sur l'accueil. Format vertical conseillé.</p>
+            <img alt="Photo actuelle du haut de page">
+            <label class="bouton">Choisir une nouvelle photo
+              <input type="file" accept="image/*">
+            </label>
+            <button type="button" class="principal" hidden>Mettre en ligne cette photo</button>
+          </article>
+          <article data-champ="photo_a_propos">
+            <h2>Photo « À propos »</h2>
+            <p class="aide">La photo à côté de votre présentation. Format vertical conseillé.</p>
+            <img alt="Photo actuelle de la section À propos">
+            <label class="bouton">Choisir une nouvelle photo
+              <input type="file" accept="image/*">
+            </label>
+            <button type="button" class="principal" hidden>Mettre en ligne cette photo</button>
+          </article>
+        </div>
+      </section>
+
+      <section id="actualites" hidden>
+        <div id="vue-liste">
+          <div class="entete">
+            <h1>Mes actualités</h1>
+            <button type="button" class="principal" id="ajouter">Ajouter un événement</button>
+          </div>
+          <ul id="liste"></ul>
+        </div>
+
+        <form id="form-actualite" hidden>
+          <h1 id="titre-formulaire"></h1>
+
+          <fieldset>
+            <legend>Photos</legend>
+            <p class="aide">La première photo est la principale. 6 maximum.</p>
+            <ul id="vignettes"></ul>
+            <label class="bouton">Ajouter des photos
+              <input type="file" id="ajout-photos" accept="image/*" multiple>
+            </label>
+          </fieldset>
+
+          <label>Titre
+            <input name="titre" maxlength="120" required>
+          </label>
+          <label>Date de l'événement
+            <input type="date" name="date" required>
+          </label>
+          <label>Date, horaires et lieu affichés (facultatif)
+            <input name="quand_ou" maxlength="120" placeholder="27 juin · 13h à 19h · Nîmes">
+          </label>
+          <label>Étiquette
+            <input name="etiquette" maxlength="30" placeholder="Événement">
+          </label>
+          <label>Description (facultatif)
+            <textarea name="description" rows="5" maxlength="1500"></textarea>
+          </label>
+
+          <fieldset>
+            <legend>Boutons</legend>
+            <p class="aide">2 maximum. Par exemple « Réserver ma place ».</p>
+            <div id="boutons"></div>
+            <button type="button" class="bouton" id="ajouter-bouton">Ajouter un bouton</button>
+          </fieldset>
+
+          <label class="case">
+            <input type="checkbox" name="visible"> Visible sur le site
+          </label>
+
+          <div class="actions">
+            <button class="principal">Enregistrer</button>
+            <button type="button" class="bouton" id="annuler">Annuler</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <template id="modele-bouton">
+    <div class="ligne-bouton">
+      <label>Texte du bouton
+        <input data-role="texte" maxlength="60" required>
+      </label>
+      <label>Action
+        <select data-role="type">
+          <option value="telephone">Appeler un numéro</option>
+          <option value="lien">Ouvrir une page web</option>
+          <option value="email">Envoyer un e-mail</option>
+        </select>
+      </label>
+      <label><span data-role="libelle"></span>
+        <input data-role="destination" maxlength="500" required>
+      </label>
+      <button type="button" class="discret" data-role="retirer">Retirer ce bouton</button>
+    </div>
+  </template>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

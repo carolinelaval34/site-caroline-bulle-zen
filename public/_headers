@@ -1,0 +1,6 @@
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob:; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'

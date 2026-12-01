@@ -9,7 +9,7 @@
   <link href="https://fonts.bunny.net/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=10" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="canonical" href="https://VOTRE-DOMAINE.fr/actualites.html" />
+  <link rel="canonical" href="https://carolinelaval.com/actualites" />
   <style>
     .actu-hero { background: var(--bg); padding: 64px 0 48px; text-align: center; border-bottom: 1px solid var(--border); }
     .actu-hero__title { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.6rem); font-weight: 600; color: var(--brown); margin-bottom: 10px; }
@@ -27,6 +27,10 @@
     .actu-card__date { font-size: 0.85rem; color: var(--terra-dark); font-weight: 700; margin-bottom: 10px; }
     .actu-card__text { font-size: 0.92rem; color: var(--brown-mid); line-height: 1.75; margin-bottom: 20px; }
     .actu-empty { text-align: center; padding: 64px 24px; color: var(--brown-mid); font-style: italic; font-size: 0.95rem; }
+
+    .actu-card__galerie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+    .actu-card__galerie img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+    .actu-card__boutons { display: flex; flex-wrap: wrap; gap: 12px; }
 
     @media (max-width: 640px) {
       .actu-grid { grid-template-columns: 1fr; }
@@ -87,25 +91,7 @@
 <!-- CONTENU -->
 <section class="actu-content">
   <div class="container">
-    <div class="actu-grid">
-
-      <!-- Événement 1 : Évasion Féminine -->
-      <div class="actu-card">
-        <img src="evasion-feminine.webp" alt="Évasion Féminine - Événement bien-être à Nîmes" class="actu-card__img" />
-        <div class="actu-card__body">
-          <span class="actu-card__tag">Événement</span>
-          <h2 class="actu-card__title">Évasion Féminine à Nîmes</h2>
-          <p class="actu-card__date">27 ou 28 juin 2026 · 13h à 19h · Nîmes</p>
-          <p class="actu-card__text">
-            Une après-midi rien que pour toi, autour de la piscine. Détente, échanges, bien-être et artisanat&hellip;
-            Je serai présente pour vous faire découvrir la sophrologie : relaxation et lâcher-prise en séance de 30 minutes.
-            50€ tout inclus, places limitées.
-          </p>
-          <a href="tel:+33617080880" class="btn btn--outline">Réserver ma place · 06 17 08 08 80</a>
-        </div>
-      </div>
-
-    </div>
+    <!--ACTUALITES-->
   </div>
 </section>
 

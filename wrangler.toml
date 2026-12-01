@@ -1,2 +1,15 @@
-name = "carolinelaval"
+name = "site-caroline-bulle-zen"
 pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Comptes et sessions de l'espace admin
+[[kv_namespaces]]
+binding = "ADMIN_KV"
+id = "47027675b58c42118386b1b6179571d2"
+
+# Espace admin : voir ADMIN.md
+[vars]
+ADMIN_EMAILS = "labullezen34@gmail.com,contact@julianaconsulting.fr"
+SITE_URL = "https://carolinelaval.com"
+GITHUB_REPO = "carolinelaval34/site-caroline-bulle-zen"
+GITHUB_BRANCH = "cloudflare"
