@@ -289,14 +289,22 @@ let villeChoisie = null;
 let attente;
 const champVille = $('#form-actualite').elements.ville;
 const suggestions = $('#suggestions');
+const caseEnLigne = $('#form-actualite').elements.en_ligne;
+const AIDE_VILLE = "Écrivez la ville ou le code postal, puis choisissez dans la liste. La carte couvre l'Occitanie.";
 
-function choisirVille(ville) {
+function adapterVille() {
+  champVille.disabled = caseEnLigne.checked;
+  if (caseEnLigne.checked) choisirVille(null);
+}
+caseEnLigne.addEventListener('change', adapterVille);
+
+function choisirVille(ville, codePostal) {
   villeChoisie = ville;
   champVille.value = ville?.nom ?? '';
   suggestions.hidden = true;
   $('#aide-ville').textContent = ville
-    ? `Ville choisie : ${ville.nom} (${ville.departement})`
-    : "Laissez vide pour un événement en ligne. La carte couvre l'Occitanie.";
+    ? `Ville choisie : ${ville.nom} (${codePostal || `département ${ville.departement}`})`
+    : AIDE_VILLE;
 }
 
 champVille.addEventListener('input', () => {
@@ -304,25 +312,31 @@ champVille.addEventListener('input', () => {
   suggestions.hidden = true;
   clearTimeout(attente);
   const saisie = champVille.value.trim();
-  $('#aide-ville').textContent = saisie ? 'Choisissez la ville dans la liste.' : '';
-  if (saisie.length < 2) return;
+  $('#aide-ville').textContent = AIDE_VILLE;
+  const chiffres = /^\d+$/.test(saisie);
+  // Un code postal est recherché une fois ses 5 chiffres saisis.
+  if (chiffres ? saisie.length !== 5 : saisie.length < 2) return;
   attente = setTimeout(async () => {
     try {
-      const adresse = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(saisie)}&fields=nom,centre,codeDepartement&boost=population&limit=6`;
+      const critere = chiffres ? `codePostal=${saisie}` : `nom=${encodeURIComponent(saisie)}&boost=population&limit=6`;
+      const adresse = `https://geo.api.gouv.fr/communes?${critere}&fields=nom,centre,codeDepartement,codesPostaux`;
       const communes = await (await fetch(adresse)).json();
       if (champVille.value.trim() !== saisie) return; // réponse périmée
       suggestions.replaceChildren(...communes.map((c) => {
-        const bouton = element('button', { type: 'button', textContent: `${c.nom} (${c.codeDepartement})` });
+        // Une grande ville a plusieurs codes postaux : on montre alors son département.
+        const codePostal = chiffres ? saisie : c.codesPostaux.length === 1 ? c.codesPostaux[0] : '';
+        const detail = codePostal || `département ${c.codeDepartement}`;
+        const bouton = element('button', { type: 'button', textContent: `${c.nom} (${detail})` });
         bouton.addEventListener('click', () => choisirVille({
           nom: c.nom,
           departement: c.codeDepartement,
           lon: c.centre.coordinates[0],
           lat: c.centre.coordinates[1],
-        }));
+        }, codePostal));
         return element('li', {}, bouton);
       }));
       suggestions.hidden = !communes.length;
-      if (!communes.length) $('#aide-ville').textContent = 'Aucune commune trouvée.';
+      if (!communes.length) $('#aide-ville').textContent = 'Aucune commune trouvée. Vérifiez la saisie.';
     } catch {
       $('#aide-ville').textContent = 'La recherche de ville est indisponible. Réessayez dans un instant.';
     }
@@ -340,6 +354,8 @@ function ouvrirFormulaire(a) {
   f.elements.visible.checked = a?.visible !== false;
   clearTimeout(attente);
   choisirVille(a?.ville ?? null);
+  caseEnLigne.checked = Boolean(a) && !a.ville;
+  adapterVille();
   photos = (a?.photos ?? []).map((chemin) => ({ chemin }));
   afficherVignettes();
   $('#boutons').replaceChildren();
@@ -370,8 +386,8 @@ $('#ajout-photos').addEventListener('change', async (e) => {
 
 surEnvoi('#form-actualite', async (champs) => {
   if (!photos.length) throw new Error('Ajoutez au moins une photo.');
-  if (champs.ville.value.trim() && !villeChoisie) {
-    throw new Error('Choisissez la ville dans la liste proposée, ou videz le champ.');
+  if (!champs.en_ligne.checked && !villeChoisie) {
+    throw new Error('Indiquez la ville et choisissez-la dans la liste, ou cochez « Événement en ligne ».');
   }
   const envoyees = [...photos];
   const { actualite } = await api('actualite', {
