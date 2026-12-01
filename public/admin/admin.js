@@ -283,6 +283,52 @@ function ajouterBouton(valeurs = { texte: '', type: 'telephone', destination: ''
   $('#ajouter-bouton').hidden = $('#boutons').children.length >= 2;
 }
 
+// ---------- Ville (annuaire officiel des communes) ----------
+
+let villeChoisie = null;
+let attente;
+const champVille = $('#form-actualite').elements.ville;
+const suggestions = $('#suggestions');
+
+function choisirVille(ville) {
+  villeChoisie = ville;
+  champVille.value = ville?.nom ?? '';
+  suggestions.hidden = true;
+  $('#aide-ville').textContent = ville
+    ? `Ville choisie : ${ville.nom} (${ville.departement})`
+    : "Laissez vide pour un événement en ligne. La carte couvre l'Occitanie.";
+}
+
+champVille.addEventListener('input', () => {
+  villeChoisie = null;
+  suggestions.hidden = true;
+  clearTimeout(attente);
+  const saisie = champVille.value.trim();
+  $('#aide-ville').textContent = saisie ? 'Choisissez la ville dans la liste.' : '';
+  if (saisie.length < 2) return;
+  attente = setTimeout(async () => {
+    try {
+      const adresse = `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(saisie)}&fields=nom,centre,codeDepartement&boost=population&limit=6`;
+      const communes = await (await fetch(adresse)).json();
+      if (champVille.value.trim() !== saisie) return; // réponse périmée
+      suggestions.replaceChildren(...communes.map((c) => {
+        const bouton = element('button', { type: 'button', textContent: `${c.nom} (${c.codeDepartement})` });
+        bouton.addEventListener('click', () => choisirVille({
+          nom: c.nom,
+          departement: c.codeDepartement,
+          lon: c.centre.coordinates[0],
+          lat: c.centre.coordinates[1],
+        }));
+        return element('li', {}, bouton);
+      }));
+      suggestions.hidden = !communes.length;
+      if (!communes.length) $('#aide-ville').textContent = 'Aucune commune trouvée.';
+    } catch {
+      $('#aide-ville').textContent = 'La recherche de ville est indisponible. Réessayez dans un instant.';
+    }
+  }, 250);
+});
+
 function ouvrirFormulaire(a) {
   const f = $('#form-actualite');
   f.reset();
@@ -292,6 +338,8 @@ function ouvrirFormulaire(a) {
     f.elements[nom].value = a?.[nom] ?? '';
   }
   f.elements.visible.checked = a?.visible !== false;
+  clearTimeout(attente);
+  choisirVille(a?.ville ?? null);
   photos = (a?.photos ?? []).map((chemin) => ({ chemin }));
   afficherVignettes();
   $('#boutons').replaceChildren();
@@ -322,6 +370,9 @@ $('#ajout-photos').addEventListener('change', async (e) => {
 
 surEnvoi('#form-actualite', async (champs) => {
   if (!photos.length) throw new Error('Ajoutez au moins une photo.');
+  if (champs.ville.value.trim() && !villeChoisie) {
+    throw new Error('Choisissez la ville dans la liste proposée, ou videz le champ.');
+  }
   const envoyees = [...photos];
   const { actualite } = await api('actualite', {
     id: idEnCours,
@@ -330,6 +381,7 @@ surEnvoi('#form-actualite', async (champs) => {
     quand_ou: champs.quand_ou.value,
     etiquette: champs.etiquette.value,
     description: champs.description.value,
+    ville: villeChoisie,
     visible: champs.visible.checked,
     photos: envoyees.map((p) => (p.chemin ? { chemin: p.chemin } : { donnees: p.donnees })),
     boutons: $$('.ligne-bouton').map((l) => Object.fromEntries(

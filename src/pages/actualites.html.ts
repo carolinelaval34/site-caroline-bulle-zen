@@ -1,19 +1,78 @@
 import modele from '../templates/actualites.html?raw';
+import carte from '../data/carte-occitanie.json';
 import { image, echapper, pageHtml } from '../lib/medias';
 
 interface Bouton { texte: string; type: 'telephone' | 'lien' | 'email'; destination: string }
+interface Ville { nom: string; departement: string; lat: number; lon: number }
 interface Actualite {
   titre: string;
   etiquette?: string;
   date: string;
   quand_ou?: string;
   description?: string;
+  ville?: Ville | null;
   visible?: boolean;
   photos?: string[];
   boutons?: Bouton[];
 }
+interface Point { cle: string; numero: number; nom: string; x: number; y: number }
 
 const fichiers = import.meta.glob<{ default: Actualite }>('/src/data/actualites/*.json', { eager: true });
+const DEPARTEMENTS = new Set(carte.departements.map((d) => d.code));
+// Cabinet de Caroline, affiché comme repère.
+const JACOU = { lat: 43.6648, lon: 3.9138 };
+
+function projeter({ lat, lon }: { lat: number; lon: number }) {
+  const p = carte.projection;
+  return {
+    x: p.marge + (lon - p.lonMin) * p.cos * p.echelle,
+    y: p.marge + (p.latMax - lat) * p.echelle,
+  };
+}
+
+/** Un point numéroté par ville, écarté de ses voisins pour rester lisible. */
+function placerPoints(evenements: Actualite[]) {
+  const points: Point[] = [];
+  for (const { ville } of evenements) {
+    if (!ville || !DEPARTEMENTS.has(ville.departement)) continue;
+    const cle = cleVille(ville);
+    if (points.some((p) => p.cle === cle)) continue;
+    let { x, y } = projeter(ville);
+    for (let essai = 0; essai < 8 && points.some((p) => Math.hypot(p.x - x, p.y - y) < 46); essai++) {
+      x += 34;
+      y -= 22;
+    }
+    points.push({ cle, numero: points.length + 1, nom: ville.nom, x, y });
+  }
+  return points;
+}
+
+const cleVille = (v: Ville) => `${v.departement}-${v.nom}`;
+
+function dessinerCarte(points: Point[]) {
+  const maison = projeter(JACOU);
+  const departements = carte.departements
+    .map((d) => `<path d="${d.trace}"><title>${echapper(d.nom)}</title></path>`)
+    .join('');
+  const reperes = points
+    .map((p) => `
+          <g class="point" data-ville="${echapper(p.cle)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="Voir les événements à ${echapper(p.nom)}">
+            <circle class="point__halo" r="36" />
+            <circle class="point__rond" r="22" />
+            <text class="point__numero" dy="8">${p.numero}</text>
+            <text class="point__nom" y="-34">${echapper(p.nom)}</text>
+          </g>`)
+    .join('');
+
+  return `
+        <svg viewBox="0 0 ${carte.largeur} ${carte.hauteur}" role="group" aria-label="Carte de l'Occitanie avec le lieu des événements">
+          <g class="departements">${departements}</g>
+          <g class="maison" transform="translate(${maison.x.toFixed(1)} ${maison.y.toFixed(1)})">
+            <circle r="9" />
+            <text x="52" y="58">Jacou</text>
+          </g>${reperes}
+        </svg>`;
+}
 
 function bouton({ texte, type, destination }: Bouton) {
   if (!texte || !destination) return '';
@@ -30,7 +89,8 @@ function bouton({ texte, type, destination }: Bouton) {
   return `<a href="${echapper(href)}"${externe} class="btn btn--outline">${echapper(texte)}</a>`;
 }
 
-async function carte(a: Actualite) {
+/** Vignette cliquable et fenêtre de détail d'un événement. */
+async function evenement(a: Actualite, id: string, points: Point[]) {
   const photos = (
     await Promise.all(
       (a.photos ?? []).map(async (p) => {
@@ -44,23 +104,42 @@ async function carte(a: Actualite) {
   const dateLisible = new Date(`${a.date}T12:00:00Z`).toLocaleDateString('fr-FR', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
+  const point = a.ville ? points.find((p) => p.cle === cleVille(a.ville!)) : undefined;
   const boutons = (a.boutons ?? []).map(bouton).join('');
   const galerie = autres
     .map((p) => `<a href="${echapper(p.grande)}" target="_blank" rel="noopener"><img src="${echapper(p.petite)}" alt="${echapper(a.titre)}" loading="lazy" /></a>`)
     .join('');
 
-  return `
-      <div class="actu-card">
-        ${principale ? `<img src="${echapper(principale.petite)}" alt="${echapper(a.titre)}" class="actu-card__img" loading="lazy" />` : ''}
-        <div class="actu-card__body">
-          <span class="actu-card__tag">${echapper(a.etiquette || 'Événement')}</span>
-          <h2 class="actu-card__title">${echapper(a.titre)}</h2>
-          <p class="actu-card__date">${echapper(a.quand_ou || dateLisible)}</p>
-          ${a.description ? `<p class="actu-card__text">${echapper(a.description).replace(/\r?\n/g, '<br>')}</p>` : ''}
-          ${galerie ? `<div class="actu-card__galerie">${galerie}</div>` : ''}
-          ${boutons ? `<div class="actu-card__boutons">${boutons}</div>` : ''}
+  const vignette = `
+        <li class="vignette" data-date="${echapper(a.date)}"${point ? ` data-ville="${echapper(point.cle)}"` : ''}>
+          <button type="button" data-ouvrir="${id}" aria-haspopup="dialog">
+            ${principale ? `<img src="${echapper(principale.petite)}" alt="" loading="lazy" />` : ''}
+            <span class="vignette__texte">
+              ${point ? `<span class="vignette__numero" aria-hidden="true">${point.numero}</span>` : ''}
+              <span class="vignette__titre">${echapper(a.titre)}</span>
+              <span class="vignette__date">${echapper(dateLisible)}${a.ville ? ` · ${echapper(a.ville.nom)}` : ''}</span>
+              <span class="vignette__plus">Voir les infos</span>
+            </span>
+          </button>
+        </li>`;
+
+  const fenetre = `
+    <dialog class="fiche" id="${id}" aria-labelledby="${id}-titre">
+      <button type="button" class="fiche__fermer" aria-label="Fermer">×</button>
+      <div class="fiche__corps">
+        ${principale ? `<a class="fiche__affiche" href="${echapper(principale.grande)}" target="_blank" rel="noopener"><img src="${echapper(principale.petite)}" alt="Affiche : ${echapper(a.titre)}" loading="lazy" /></a>` : ''}
+        <div class="fiche__infos">
+          <span class="fiche__etiquette">${echapper(a.etiquette || 'Événement')}</span>
+          <h2 id="${id}-titre">${echapper(a.titre)}</h2>
+          <p class="fiche__date">${echapper(a.quand_ou || [dateLisible, a.ville?.nom].filter(Boolean).join(' · '))}</p>
+          ${a.description ? `<p class="fiche__texte">${echapper(a.description).replace(/\r?\n/g, '<br>')}</p>` : ''}
+          ${galerie ? `<div class="fiche__galerie">${galerie}</div>` : ''}
+          ${boutons ? `<div class="fiche__boutons">${boutons}</div>` : ''}
         </div>
-      </div>`;
+      </div>
+    </dialog>`;
+
+  return { vignette, fenetre };
 }
 
 export async function GET() {
@@ -69,14 +148,39 @@ export async function GET() {
     .map((f) => f.default)
     .filter((a) => a.visible !== false);
 
-  // À venir : du plus proche au plus lointain. Puis les passés, du plus récent au plus ancien.
+  // À venir : du plus proche au plus lointain. Passés : du plus récent au plus ancien.
   const aVenir = visibles.filter((a) => a.date >= aujourdhui).sort((a, b) => a.date.localeCompare(b.date));
   const passes = visibles.filter((a) => a.date < aujourdhui).sort((a, b) => b.date.localeCompare(a.date));
-  const cartes = await Promise.all([...aVenir, ...passes].map(carte));
+  const points = placerPoints(aVenir);
+  const prochains = await Promise.all(aVenir.map((a, i) => evenement(a, `venir-${i}`, points)));
+  const anciens = await Promise.all(passes.map((a, i) => evenement(a, `passe-${i}`, [])));
 
-  const contenu = cartes.length
-    ? `<div class="actu-grid">${cartes.join('')}\n    </div>`
-    : '<p class="actu-empty">De nouveaux événements arrivent bientôt.</p>';
+  // Les villes de l'ouest vont à gauche de la carte, celles de l'est à droite,
+  // pour que les traits ne la traversent pas. Sur mobile, l'ordre reste celui des dates.
+  const lieux = aVenir
+    .map((a, rang) => ({ rang, ville: a.ville }))
+    .sort((a, b) => (a.ville?.lon ?? Infinity) - (b.ville?.lon ?? Infinity));
+  const moitie = Math.ceil(lieux.length / 2);
+  const colonne = (cote: typeof lieux) =>
+    cote
+      .sort((a, b) => (b.ville?.lat ?? -Infinity) - (a.ville?.lat ?? -Infinity))
+      .map(({ rang }) => prochains[rang].vignette.replace('<li ', `<li style="--rang:${rang}" `))
+      .join('');
+
+  const contenu = `
+    <div class="plan">
+      <ul class="plan__colonne plan__colonne--gauche">${colonne(lieux.slice(0, moitie))}</ul>
+      <div class="plan__carte">${dessinerCarte(points)}
+        <p class="plan__vide"${prochains.length ? ' hidden' : ''}>De nouveaux événements arrivent bientôt.</p>
+      </div>
+      <ul class="plan__colonne plan__colonne--droite">${colonne(lieux.slice(moitie))}</ul>
+      <svg class="plan__trait" aria-hidden="true"><path /></svg>
+    </div>
+    <div class="passes"${anciens.length ? '' : ' hidden'}>
+      <h2 class="passes__titre">Événements passés</h2>
+      <ul class="passes__liste">${anciens.map((e) => e.vignette).join('')}</ul>
+    </div>
+    ${[...prochains, ...anciens].map((e) => e.fenetre).join('')}`;
 
   return pageHtml(modele.replace('<!--ACTUALITES-->', () => contenu));
 }

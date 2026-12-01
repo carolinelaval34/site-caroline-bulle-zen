@@ -118,6 +118,13 @@
           <label>Date de l'événement
             <input type="date" name="date" required>
           </label>
+          <div class="ville">
+            <label>Ville (place l'événement sur la carte)
+              <input name="ville" maxlength="80" autocomplete="off" placeholder="Commencez à écrire, puis choisissez">
+            </label>
+            <ul id="suggestions" hidden></ul>
+            <p class="aide" id="aide-ville">Laissez vide pour un événement en ligne. La carte couvre l'Occitanie.</p>
+          </div>
           <label>Date, horaires et lieu affichés (facultatif)
             <input name="quand_ou" maxlength="120" placeholder="27 juin · 13h à 19h · Nîmes">
           </label>
