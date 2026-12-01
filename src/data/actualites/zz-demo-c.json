@@ -1,0 +1,22 @@
+{
+  "titre": "Démo : journée détente",
+  "date": "2027-03-20",
+  "description": "Événement fictif pour tester la carte.",
+  "ville": {
+    "nom": "Perpignan",
+    "departement": "66",
+    "lat": 42.6965,
+    "lon": 2.8993
+  },
+  "visible": true,
+  "photos": [
+    "actualites/evasion-feminine.jpg"
+  ],
+  "boutons": [
+    {
+      "texte": "Réserver",
+      "type": "telephone",
+      "destination": "0600000000"
+    }
+  ]
+}

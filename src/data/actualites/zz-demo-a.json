@@ -1,0 +1,22 @@
+{
+  "titre": "Démo : atelier sommeil",
+  "date": "2027-01-16",
+  "description": "Événement fictif pour tester la carte.",
+  "ville": {
+    "nom": "Montpellier",
+    "departement": "34",
+    "lat": 43.6112,
+    "lon": 3.8767
+  },
+  "visible": true,
+  "photos": [
+    "actualites/evasion-feminine.jpg"
+  ],
+  "boutons": [
+    {
+      "texte": "Réserver",
+      "type": "telephone",
+      "destination": "0600000000"
+    }
+  ]
+}

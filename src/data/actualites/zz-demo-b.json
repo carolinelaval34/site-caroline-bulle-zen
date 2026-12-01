@@ -1,0 +1,22 @@
+{
+  "titre": "Démo : salon bien-être",
+  "date": "2027-02-06",
+  "description": "Événement fictif pour tester la carte.",
+  "ville": {
+    "nom": "Toulouse",
+    "departement": "31",
+    "lat": 43.6007,
+    "lon": 1.4328
+  },
+  "visible": true,
+  "photos": [
+    "actualites/evasion-feminine.jpg"
+  ],
+  "boutons": [
+    {
+      "texte": "Réserver",
+      "type": "telephone",
+      "destination": "0600000000"
+    }
+  ]
+}
