@@ -60,6 +60,7 @@ legend { font-weight: 700; padding: 0 6px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .ville { display: grid; gap: 6px; }
+input:disabled { opacity: 0.5; }
 #suggestions { display: grid; border: 1px solid var(--bord); border-radius: 10px; background: var(--blanc); overflow: hidden; }
 #suggestions button { width: 100%; text-align: left; border: 0; border-radius: 0; color: var(--brun); font-weight: 400; }
 #suggestions button:hover, #suggestions button:focus-visible { background: var(--fond); }
