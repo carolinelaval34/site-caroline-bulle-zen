@@ -4,6 +4,7 @@
   "date": "2026-06-27",
   "quand_ou": "27 ou 28 juin 2026 · 13h à 19h · Nîmes",
   "description": "Une après-midi rien que pour toi, autour de la piscine. Détente, échanges, bien-être et artisanat… Je serai présente pour vous faire découvrir la sophrologie : relaxation et lâcher-prise en séance de 30 minutes. 50€ tout inclus, places limitées.",
+  "ville": { "nom": "Nîmes", "departement": "30", "lat": 43.8322, "lon": 4.3429 },
   "visible": true,
   "photos": ["actualites/evasion-feminine.jpg"],
   "boutons": [

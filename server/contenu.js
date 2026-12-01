@@ -82,6 +82,23 @@ function verifierBouton(b) {
   return bouton;
 }
 
+function verifierVille(v) {
+  if (!v) return null;
+  const ville = {
+    nom: texte(v.nom, 80),
+    departement: texte(v.departement, 3),
+    lat: v.lat,
+    lon: v.lon,
+  };
+  const valide =
+    ville.nom &&
+    /^(\d{2,3}|2[AB])$/.test(ville.departement) &&
+    Number.isFinite(ville.lat) && Math.abs(ville.lat) <= 90 &&
+    Number.isFinite(ville.lon) && Math.abs(ville.lon) <= 180;
+  if (!valide) throw new Erreur(400, 'Choisissez la ville dans la liste proposée.');
+  return ville;
+}
+
 function identifiant(titre) {
   const base = titre
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -123,6 +140,7 @@ export async function enregistrerActualite(env, corps) {
     date,
     quand_ou: texte(corps.quand_ou, 120),
     description: texte(corps.description, 1500),
+    ville: verifierVille(corps.ville),
     visible: corps.visible !== false,
     photos,
     boutons: boutons.map(verifierBouton),
