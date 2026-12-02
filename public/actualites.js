@@ -6,23 +6,20 @@
   const grandEcran = window.matchMedia('(min-width: 961px)');
   const tous = (selecteur) => [...document.querySelectorAll(selecteur)];
 
-  // Un événement dont la date est passée depuis la dernière mise à jour du site quitte la carte.
+  // La mention « à venir » ou « passé » suit la date du jour, même sans mise à jour du site.
   const maintenant = new Date();
   const aujourdhui = [maintenant.getFullYear(), maintenant.getMonth() + 1, maintenant.getDate()]
     .map((n) => String(n).padStart(2, '0'))
     .join('-');
-  const passes = document.querySelector('.passes');
-  plan.querySelectorAll('.vignette').forEach((v) => {
-    if (v.dataset.date >= aujourdhui) return;
-    delete v.dataset.ville;
-    v.querySelector('.vignette__numero')?.remove();
-    passes.querySelector('ul').prepend(v);
-    passes.hidden = false;
-  });
+  function marquer(element, passe) {
+    element.classList.toggle('est-passe', passe);
+    const mention = element.querySelector('.statut');
+    if (mention) mention.textContent = passe ? '(passé)' : '(à venir)';
+  }
+  tous('.vignette, .fiche').forEach((e) => marquer(e, e.dataset.date < aujourdhui));
   plan.querySelectorAll('.point').forEach((p) => {
-    if (!vignettesDe(p.dataset.ville).length) p.remove();
+    marquer(p, vignettesDe(p.dataset.ville).every((v) => v.classList.contains('est-passe')));
   });
-  if (!plan.querySelector('.vignette')) plan.querySelector('.plan__vide').hidden = false;
 
   function vignettesDe(ville) {
     return [...plan.querySelectorAll('.vignette')].filter((v) => v.dataset.ville === ville);

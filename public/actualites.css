@@ -47,10 +47,18 @@
 .vignette.actif { transform: translateY(-4px); }
 .survol .vignette:not(.actif) { opacity: 0.4; }
 
-.passes { margin-top: 72px; border-top: 1px solid var(--border); padding-top: 40px; }
-.passes__titre { font-family: var(--serif); font-size: 1.4rem; color: var(--brown); margin-bottom: 24px; text-align: center; }
-.passes__liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
-.passes .vignette { width: 200px; }
+/* ---------- À venir / passé ---------- */
+.statut { font-size: 0.85rem; font-weight: 700; color: var(--terra-dark); }
+.est-passe .statut { color: #75665f; }
+.fiche h2 .statut { font-family: var(--sans); white-space: nowrap; }
+.point__nom .statut { font-size: 0.8em; fill: var(--terra-dark); }
+.point.est-passe .statut { fill: #75665f; }
+.point.est-passe .point__rond { fill: #8d7b72; }
+.point.est-passe .point__halo { display: none; }
+.point.est-passe.actif .point__rond { fill: var(--brown); }
+.vignette.est-passe .vignette__numero { background: #8d7b72; }
+/* On ne propose pas de réserver un événement terminé. */
+.fiche.est-passe .fiche__boutons { display: none; }
 
 /* ---------- Fenêtre de détail ---------- */
 .fiche { width: min(900px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-lg); overscroll-behavior: contain; }
@@ -93,7 +101,6 @@ html:has(.fiche[open]) { overflow: hidden; }
   .fiche__corps { grid-template-columns: 1fr; }
   .fiche__infos { padding: 24px 20px 40px; }
   .fiche__corps > .fiche__infos:only-child { padding-top: 72px; }
-  .passes .vignette { width: calc(50% - 12px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
